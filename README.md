@@ -1,5 +1,10 @@
 # netsleuth
 
+[![Tests](https://img.shields.io/badge/tests-930%20passed-success)](tests/)
+[![Python](https://img.shields.io/badge/python-3.12%2B-blue)](pyproject.toml)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)](#install)
+[![License](https://img.shields.io/badge/license-PolyForm%20Noncommercial-green)](LICENSE)
+
 [Русский](README.ru.md)
 
 Cross-platform CLI for deep network diagnostics: who your ISP actually is, whether a VPN is really carrying your traffic, where the path degrades, and what your line actually delivers.
