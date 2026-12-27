@@ -138,3 +138,28 @@ async def test_txt_returns_empty_list_on_dns_exception():
 
     result = await _txt(resolver, "test.name")
     assert result == []
+
+
+@pytest.mark.asyncio
+async def test_ptr_returns_none_on_dns_exception(monkeypatch):
+    from netsleuth.probes.hop_asn import _ptr
+    import dns.asyncresolver
+    import dns.exception
+
+    resolver = dns.asyncresolver.Resolver()
+
+    async def mock_resolve(*args, **kwargs):
+        raise dns.exception.DNSException()
+
+    monkeypatch.setattr(resolver, "resolve", mock_resolve)
+
+    assert await _ptr(resolver, "8.8.8.8") is None
+
+
+@pytest.mark.asyncio
+async def test_ptr_returns_none_on_value_error_from_invalid_ip():
+    from netsleuth.probes.hop_asn import _ptr
+    import dns.asyncresolver
+
+    resolver = dns.asyncresolver.Resolver()
+    assert await _ptr(resolver, "invalid_ip") is None
