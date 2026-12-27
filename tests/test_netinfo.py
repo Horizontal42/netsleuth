@@ -522,3 +522,66 @@ def test_linux_default_gateway_returns_none_on_oserror(mock_run, mock_sys):
 def test_looks_like_ip(token, expected):
     from netsleuth.netinfo import _looks_like_ip
     assert _looks_like_ip(token) is expected
+
+
+@patch("subprocess.run")
+def test_resolvers_windows_happy_path(mock_run):
+    import base64
+    from netsleuth.netinfo import _resolvers_windows
+
+    output_str = "Wi-Fi|8.8.8.8,8.8.4.4\nEthernet|1.1.1.1\n"
+    mock_run.return_value.stdout = base64.b64encode(output_str.encode("utf-8")).decode("utf-8")
+
+    result = _resolvers_windows()
+    assert result == {
+        "Wi-Fi": ["8.8.8.8", "8.8.4.4"],
+        "Ethernet": ["1.1.1.1"],
+    }
+    mock_run.assert_called_once()
+
+
+@patch("subprocess.run")
+def test_resolvers_windows_empty_output(mock_run):
+    from netsleuth.netinfo import _resolvers_windows
+
+    mock_run.return_value.stdout = ""
+    assert _resolvers_windows() == {}
+    mock_run.assert_called_once()
+
+
+@patch("subprocess.run")
+def test_resolvers_windows_oserror(mock_run):
+    from netsleuth.netinfo import _resolvers_windows
+
+    mock_run.side_effect = OSError("Command not found")
+    assert _resolvers_windows() == {}
+    mock_run.assert_called_once()
+
+
+@patch("subprocess.run")
+def test_resolvers_windows_subprocess_error(mock_run):
+    import subprocess
+    from netsleuth.netinfo import _resolvers_windows
+
+    mock_run.side_effect = subprocess.TimeoutExpired(cmd="powershell", timeout=15)
+    assert _resolvers_windows() == {}
+    mock_run.assert_called_once()
+
+
+@patch("subprocess.run")
+def test_resolvers_windows_binascii_error(mock_run):
+    from netsleuth.netinfo import _resolvers_windows
+
+    mock_run.return_value.stdout = "a!"
+    assert _resolvers_windows() == {}
+    mock_run.assert_called_once()
+
+
+@patch("subprocess.run")
+def test_resolvers_windows_unicode_decode_error(mock_run):
+    import base64
+    from netsleuth.netinfo import _resolvers_windows
+
+    mock_run.return_value.stdout = base64.b64encode(b"\xff").decode("utf-8")
+    assert _resolvers_windows() == {}
+    mock_run.assert_called_once()
