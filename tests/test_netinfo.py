@@ -500,3 +500,25 @@ def test_linux_default_gateway_returns_none_on_oserror(mock_run, mock_sys):
     from netsleuth.netinfo import _default_gateway
     mock_run.side_effect = OSError("No ip command found")
     assert _default_gateway(socket.AF_INET) is None
+
+
+@pytest.mark.parametrize(
+    ("token", "expected"),
+    [
+        ("192.168.1.1", True),
+        ("8.8.8.8", True),
+        ("255.255.255.255", True),
+        ("0.0.0.0", True),
+        ("2001:db8::1", True),
+        ("::1", True),
+        ("fe80::1ff:fe23:4567:890a", True),
+        ("not_an_ip", False),
+        ("256.256.256.256", False),
+        ("192.168.1", False),
+        ("2001:db8:::1", False),
+        ("", False),
+    ],
+)
+def test_looks_like_ip(token, expected):
+    from netsleuth.netinfo import _looks_like_ip
+    assert _looks_like_ip(token) is expected
