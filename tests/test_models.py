@@ -409,7 +409,7 @@ class CustomObj:
         (DummyEnum.B, 2),
         (datetime(2023, 1, 1, 12, 0, 0), "2023-01-01T12:00:00"),
         (date(2023, 1, 1), "2023-01-01"),
-        (Path("/path/to/file.txt"), "/path/to/file.txt"),
+        (Path("/path/to/file.txt"), str(Path("/path/to/file.txt"))),
         (b"bytes", "bytes"),
         (b"\xff\xfe", "\ufffd\ufffd"),  # test invalid utf-8 replace
         ({1, 2, 3}, [1, 2, 3]),
