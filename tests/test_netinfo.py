@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from netsleuth.models import Capabilities
 from netsleuth.netinfo import (
+    _is_elevated,
     _resolvers_unix,
     choose_latency_backend,
     choose_trace_backend,
@@ -419,3 +420,51 @@ def test_resolvers_unix_handles_all_failures(mock_file, mock_run):
     result = _resolvers_unix()
 
     assert result == {}
+
+
+@patch("netsleuth.netinfo.platform.system")
+@patch("netsleuth.netinfo.ctypes.windll", create=True)
+def test_is_elevated_windows_admin(mock_windll, mock_system):
+    mock_system.return_value = "Windows"
+    mock_windll.shell32.IsUserAnAdmin.return_value = 1
+    assert _is_elevated() is True
+
+
+@patch("netsleuth.netinfo.platform.system")
+@patch("netsleuth.netinfo.ctypes.windll", create=True)
+def test_is_elevated_windows_not_admin(mock_windll, mock_system):
+    mock_system.return_value = "Windows"
+    mock_windll.shell32.IsUserAnAdmin.return_value = 0
+    assert _is_elevated() is False
+
+
+@patch("netsleuth.netinfo.platform.system")
+@patch("netsleuth.netinfo.ctypes.windll", create=True)
+def test_is_elevated_windows_exception(mock_windll, mock_system):
+    mock_system.return_value = "Windows"
+    mock_windll.shell32.IsUserAnAdmin.side_effect = Exception("Test")
+    assert _is_elevated() is False
+
+
+@patch("netsleuth.netinfo.platform.system")
+@patch("netsleuth.netinfo.os")
+def test_is_elevated_unix_root(mock_os, mock_system):
+    mock_system.return_value = "Linux"
+    mock_os.geteuid.return_value = 0
+    assert _is_elevated() is True
+
+
+@patch("netsleuth.netinfo.platform.system")
+@patch("netsleuth.netinfo.os")
+def test_is_elevated_unix_not_root(mock_os, mock_system):
+    mock_system.return_value = "Linux"
+    mock_os.geteuid.return_value = 1000
+    assert _is_elevated() is False
+
+
+@patch("netsleuth.netinfo.platform.system")
+@patch("netsleuth.netinfo.os")
+def test_is_elevated_unix_no_geteuid(mock_os, mock_system):
+    mock_system.return_value = "Linux"
+    del mock_os.geteuid
+    assert _is_elevated() is False
