@@ -9,12 +9,12 @@ steps:
       - uv run pytest -q
       - uv build
       - uv venv /tmp/wheel-check
-      - uv pip install --python /tmp/wheel-check/bin/python dist/*.whl[tcptrace,ndt7,quic]
+      - WHL=$(ls dist/*.whl | head -n 1)
+      - uv pip install --python /tmp/wheel-check/bin/python "$${WHL}[tcptrace,ndt7,quic]"
       - /tmp/wheel-check/bin/netsleuth --help
 
   - name: check-alpine-compat
     image: ghcr.io/astral-sh/uv:python3.12-alpine
     commands:
       - apk add --no-cache gcc musl-dev libffi-dev openssl-dev
-      - uv run --no-sync python --version
       - python -m compileall -q src tests
