@@ -1,0 +1,20 @@
+when:
+  - event: [push, pull_request, manual]
+
+steps:
+  - name: test-and-build-debian
+    image: ghcr.io/astral-sh/uv:python3.12-bookworm-slim
+    commands:
+      - uv sync --extra tcptrace --extra ndt7 --extra quic
+      - uv run pytest -q
+      - uv build
+      - uv venv /tmp/wheel-check
+      - uv pip install --python /tmp/wheel-check/bin/python dist/*.whl[tcptrace,ndt7,quic]
+      - /tmp/wheel-check/bin/netsleuth --help
+
+  - name: check-alpine-compat
+    image: ghcr.io/astral-sh/uv:python3.12-alpine
+    commands:
+      - apk add --no-cache gcc musl-dev libffi-dev openssl-dev
+      - uv run --no-sync python --version
+      - python -m compileall -q src tests
